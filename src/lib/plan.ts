@@ -1,4 +1,5 @@
-// The one-year reading plan, transcribed from the printed sheet.
+// The one-year reading plan, transcribed from the printed sheet. Nov 9, 10 and 25 differ
+// from it: the sheet skipped John 18-21 and Acts 18:12-19:10.
 // An entry is either a passage, or [passage as printed, search query for the online Bible].
 type Entry = string | [string, string];
 
@@ -120,8 +121,8 @@ const MONTHS: [string, Entry[]][] = [
     "November",
     [
       ...seq("Luke", "14-17 18-21 22-24"),
-      ...seq("John", "1-3 4-6 7-10 11-13 14-17"),
-      ...seq("Acts", "1-2 3-5 6-9 10-12 13-14"),
+      ...seq("John", "1-3 4-6 7-10 11-13 14-17 18-21"),
+      ...seq("Acts", "1-5 6-9 10-12 13-14"),
       "James 1-2",
       "James 3-5",
       "Galatians 1-3",
@@ -130,7 +131,7 @@ const MONTHS: [string, Entry[]][] = [
       "1 Thessalonians 1-5",
       "2 Thessalonians 1-3",
       ...seq("1 Corinthians", "1-4 5-8 9-12 13-16"),
-      "Acts 19:11-20:1",
+      "Acts 18:12-20:1",
       ...seq("2 Corinthians", "1-3 4-6 7-9 10-13"),
       "Acts 20:2; Romans 1-4",
     ],
