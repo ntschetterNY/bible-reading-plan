@@ -118,8 +118,8 @@ export function WhereEveryoneIs({ rows, todayKey }: { rows: GroupRow[]; todayKey
 }
 
 export function MonthGrid({ rows, todayKey }: { rows: GroupRow[]; todayKey: string }) {
-  const { index } = planPosition(todayKey);
-  const today = PLAN[index];
+  const todayIndex = planPosition(todayKey).index;
+  const today = PLAN[todayIndex];
   const month = today?.month ?? 2;
   const monthName = today?.monthName ?? MONTH_NAMES[month - 1];
   const days = PLAN.filter((day) => day.month === month);
@@ -132,15 +132,15 @@ export function MonthGrid({ rows, todayKey }: { rows: GroupRow[]; todayKey: stri
       <div className="overflow-x-auto">
         <table className="w-full border-separate border-spacing-0.5" aria-label={`${monthName} check-ins by reader`}>
           <tbody>
-            {rows.map((row, index) => {
+            {rows.map((row, rowIndex) => {
               const name = row.display_name ?? "You";
               const done = new Set(row.day_keys);
               return (
-                <tr key={`${index}-${name}`}>
+                <tr key={`${rowIndex}-${name}`}>
                   <th scope="row" className="w-16 truncate pr-2 text-left text-xs font-medium text-muted">{name}</th>
                   {days.map((day) => {
                     const read = done.has(day.key);
-                    const future = planPosition(day.key).index > index;
+                    const future = planPosition(day.key).index > todayIndex;
                     const isToday = day.key === todayKey;
                     return (
                       <td
