@@ -29,7 +29,7 @@ already checked it off.
 
 ## Setup
 
-1. **Supabase** – run the SQL files in `supabase/migrations` in order.
+1. **Supabase** – run `0001_init.sql` and `0002_reading_app.sql`, sign in once so a profile exists, then run `0003_groups.sql`. That file creates the one group from the accounts that already exist. Running it before anyone has signed in leaves no group and no invite link.
 2. **Resend** – verify a sending domain and create an API key.
 3. **Vercel** – set the environment variables listed in `.env.example`.
 
