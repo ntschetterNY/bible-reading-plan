@@ -101,6 +101,27 @@ test("a non-member cannot read another group's progress", async () => {
   }
 });
 
+// The groups table holds the invite code. Row-level security must hide it from a non-member.
+
+test("a non-member cannot read a group's invite code", async () => {
+  const db = await database();
+  try {
+    await db.exec("set role authenticated");
+    await db.exec(`select set_config('request.jwt.claim.sub', '${LEAH}', false)`);
+    const hidden = await db.query("select invite_code from public.groups");
+    assert.equal(hidden.rows.length, 0);
+
+    await db.exec(`select set_config('request.jwt.claim.sub', '${SARAH}', false)`);
+    const visible = await db.query<{ invite_code: string }>("select invite_code from public.groups");
+    assert.equal(visible.rows.length, 1);
+    assert.match(visible.rows[0].invite_code, /^[0-9a-f]{32}$/);
+    assert.notEqual(visible.rows[0].invite_code, "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb");
+  } finally {
+    await db.exec("reset role");
+    await db.close();
+  }
+});
+
 test("join_group adds only the caller, and only the owner can replace the invite code", async () => {
   const db = await database();
   try {
