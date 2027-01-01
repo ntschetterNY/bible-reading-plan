@@ -13,17 +13,13 @@ export default function JoinPage({ params }: { params: Promise<{ code: string }>
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
   const [step, setStep] = useState<"email" | "code" | "joining" | "closed">("email");
-  const [hadSession, setHadSession] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => {
     rememberJoin(code);
     supabase().auth.getSession().then(({ data }) => {
-      if (data.session) {
-        setHadSession(true);
-        setStep("joining");
-      }
+      if (data.session) setStep("joining");
     });
   }, [code]);
 
@@ -37,7 +33,7 @@ export default function JoinPage({ params }: { params: Promise<{ code: string }>
         if (error) {
           clearJoin();
           setMessage(error.message || "That invite link is not valid.");
-          setStep(hadSession ? "closed" : "email");
+          setStep("closed");
           return;
         }
         clearJoin();
@@ -46,7 +42,7 @@ export default function JoinPage({ params }: { params: Promise<{ code: string }>
     return () => {
       stale = true;
     };
-  }, [step, code, router, hadSession]);
+  }, [step, code, router]);
 
   async function sendCode() {
     setBusy(true);
@@ -88,7 +84,9 @@ export default function JoinPage({ params }: { params: Promise<{ code: string }>
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-5 py-12">
       <p className="text-sm font-medium uppercase tracking-widest text-accent">Bible Reading Plan</p>
       <h1 className="mt-2 font-serif text-4xl leading-tight">Join your reading group</h1>
-      <p className="mt-3 text-muted">Sign in, and this invite adds you to the group. A new email creates an account.</p>
+      {step !== "closed" && (
+        <p className="mt-3 text-muted">Sign in, and this invite adds you to the group. A new email creates an account.</p>
+      )}
 
       {step === "closed" ? (
         <div className="mt-10 space-y-4">
