@@ -3,13 +3,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { googleSignInMessage } from "@/lib/google";
+import { googleSignInMessage, googleSignInUnfinished } from "@/lib/google";
 import { joinPath, safeJoinPath } from "@/lib/join";
 import { supabase } from "@/lib/supabase";
-
-function googleSignInError() {
-  return googleSignInMessage(window.location.search, window.location.hash);
-}
 
 /** Landing page after Continue with Google. Returns to a pending invite, never to an arbitrary address. */
 export default function GoogleCallbackPage() {
@@ -18,17 +14,16 @@ export default function GoogleCallbackPage() {
 
   useEffect(() => {
     const next = safeJoinPath(new URLSearchParams(window.location.search).get("next")) ?? joinPath();
-    const error = googleSignInError();
-    if (error) window.history.replaceState(null, "", "/auth/callback");
-    const session = error
-      ? Promise.resolve(null)
-      : supabase().auth.getSession().then(({ data }) => data.session);
-    session.then((found) => {
-      if (found) router.replace(next);
-      else setFailed(error ?? "Google sign-in did not finish. You can use the emailed code instead.");
-    }).catch(() => {
-      setFailed("Google sign-in did not finish. You can use the emailed code instead.");
-    });
+    const error = googleSignInMessage(window.location.search, window.location.hash);
+    if (error) {
+      window.history.replaceState(null, "", "/auth/callback");
+      queueMicrotask(() => setFailed(error));
+      return;
+    }
+    supabase().auth.getSession().then(({ data }) => {
+      if (data.session) router.replace(next);
+      else setFailed(googleSignInUnfinished);
+    }).catch(() => setFailed(googleSignInUnfinished));
   }, [router]);
 
   return (

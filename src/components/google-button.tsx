@@ -1,19 +1,27 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { googleCallbackUrl } from "@/lib/google";
 import { joinPath } from "@/lib/join";
 import { supabase } from "@/lib/supabase";
 
 /** Starts Google sign-in. An invite path returns there; anything else does not. */
-export function GoogleButton({ next }: { next?: string | null }) {
+export function GoogleButton() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    function onPageShow(event: PageTransitionEvent) {
+      if (event.persisted) setBusy(false);
+    }
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, []);
 
   async function start() {
     setBusy(true);
     setMessage(null);
-    const pending = next === undefined ? joinPath() : next;
+    const pending = joinPath();
     try {
       const { error } = await supabase().auth.signInWithOAuth({
         provider: "google",

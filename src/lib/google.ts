@@ -8,6 +8,8 @@ export function googleCallbackUrl(origin: string, next: string | null) {
   return url.toString();
 }
 
+export const googleSignInUnfinished = "Google sign-in did not finish. You can use the emailed code instead.";
+
 /** A Google failure the page can show. Raw provider text is not shown. */
 export function googleSignInMessage(search: string, hash: string) {
   const query = new URLSearchParams(search);
@@ -15,5 +17,5 @@ export function googleSignInMessage(search: string, hash: string) {
   const code = fragment.get("error") || query.get("error");
   if (!code) return null;
   if (code === "access_denied") return "Google sign-in was cancelled. You can use the emailed code instead.";
-  return "Google sign-in did not finish. You can use the emailed code instead.";
+  return googleSignInUnfinished;
 }

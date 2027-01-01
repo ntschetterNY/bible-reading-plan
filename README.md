@@ -35,7 +35,7 @@ already checked it off.
 1. **Supabase** – run `0001_init.sql` and `0002_reading_app.sql`, sign in once so a profile exists, then run `0003_groups.sql`. That file creates the one group from the accounts that already exist. Running it before anyone has signed in leaves no group and no invite link.
 2. **Resend** – verify a sending domain and create an API key.
 3. **Vercel** – set the environment variables listed in `.env.example`.
-4. **Google** – enable the Google provider in the Supabase dashboard. The client secret stays there, not in an environment variable.
+4. **Google** – create a web OAuth client. Its authorized redirect URI is the Supabase project's `/auth/v1/callback`. Enter that client's ID and secret in the Supabase Google provider. The secret stays there, not in an environment variable. In Supabase URL configuration, set the Site URL to the live site, and add Redirect URLs for `/auth/callback` on the live site, on Vercel preview deployments, and on `http://localhost:3000`. Without those, Supabase sends the person to the Site URL, and both the session and the invite return are lost.
 
 ## Local development
 

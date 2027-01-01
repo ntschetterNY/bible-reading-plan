@@ -98,7 +98,7 @@ export default function JoinPage({ params }: { params: Promise<{ code: string }>
         <p className="mt-10 font-serif text-lg text-muted">Joining the group…</p>
       ) : step === "email" ? (
         <div className="mt-10 space-y-4">
-          <GoogleButton next={`/join/${code}`} />
+          <GoogleButton />
           <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); sendCode(); }}>
             <label className="block">
               <span className="mb-1.5 block text-sm font-medium">Email address</span>
