@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useApp } from "@/components/app-provider";
 import { Card, Toggle, inputClass } from "@/components/ui";
+import { BIBLE_VERSIONS } from "@/lib/plan";
 
 export default function SettingsPage() {
   const { email, profile, saveProfile, signOut } = useApp();
@@ -35,6 +36,46 @@ export default function SettingsPage() {
       </form>
 
       <Card className="divide-y divide-line">
+        <fieldset className="px-4 py-4">
+          <legend className="font-medium">Open readings in</legend>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            {([
+              ["gateway", "Bible Gateway"],
+              ["logos", "Logos"],
+            ] as const).map(([value, label]) => (
+              <label key={value} className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-3 ${
+                profile.reading_app === value ? "border-accent bg-accent-soft" : "border-line"
+              }`}>
+                <input
+                  type="radio"
+                  name="reading_app"
+                  value={value}
+                  checked={profile.reading_app === value}
+                  onChange={() => saveProfile({ reading_app: value })}
+                />
+                <span className="font-medium">{label}</span>
+              </label>
+            ))}
+          </div>
+          <p className="mt-2 text-sm text-muted">
+            {profile.reading_app === "logos"
+              ? "Opens the Logos app if you have it, otherwise Logos on the web."
+              : "Opens the passage on Bible Gateway."}
+          </p>
+        </fieldset>
+        <label className="block px-4 py-4">
+          <span className="font-medium">Bible in Logos</span>
+          <span className="mt-0.5 block text-sm text-muted">Used when you open readings in Logos. You need this Bible in your library.</span>
+          <select
+            className={`${inputClass} mt-3`}
+            value={profile.bible_version}
+            onChange={(e) => saveProfile({ bible_version: e.target.value })}
+          >
+            {BIBLE_VERSIONS.map((version) => (
+              <option key={version.id} value={version.id}>{version.name}</option>
+            ))}
+          </select>
+        </label>
         <Toggle
           checked={profile.reminders_enabled}
           onChange={(v) => saveProfile({ reminders_enabled: v })}

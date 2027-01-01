@@ -6,7 +6,7 @@ import { Card, DayRow } from "@/components/ui";
 import { MONTH_NAMES, PLAN, planPosition } from "@/lib/plan";
 
 export default function PlanPage() {
-  const { year, todayKey, done, toggle } = useApp();
+  const { year, todayKey, done, toggle, profile, noteLogosOpen } = useApp();
   const currentMonth = PLAN[planPosition(todayKey).index].month;
   const currentRef = useRef<HTMLElement>(null);
 
@@ -58,6 +58,9 @@ export default function PlanPage() {
                     onToggle={() => toggle(d.key)}
                     label={d.key === todayKey ? "Today" : String(d.day)}
                     highlight={d.key === todayKey}
+                    readingApp={profile.reading_app}
+                    bibleVersion={profile.bible_version}
+                    onOpen={() => noteLogosOpen(d.key)}
                   />
                 ))}
               </ul>
