@@ -4,10 +4,10 @@ A small web app for reading through the Bible in a year together. Anyone can sig
 an email address (no password), check off each day's reading, see how far behind or ahead
 they are, and follow the progress of everyone who chooses to share theirs.
 
-- **Today** – the day's passage, a link to read it, streak, and a catch-up list
+- **Today** – the day's passage, a link to read it in Bible Gateway or Logos, streak, and a catch-up list
 - **Plan** – the whole year, month by month, like the printed sheet
 - **Together** – progress of everyone who shares
-- **Settings** – name, daily reminder email, sharing
+- **Settings** – name, where readings open, daily reminder email, sharing
 
 ## How it fits together
 
@@ -29,7 +29,7 @@ already checked it off.
 
 ## Setup
 
-1. **Supabase** – run `supabase/migrations/0001_init.sql` against the project.
+1. **Supabase** – run the SQL files in `supabase/migrations` in order.
 2. **Resend** – verify a sending domain and create an API key.
 3. **Vercel** – set the environment variables listed in `.env.example`.
 

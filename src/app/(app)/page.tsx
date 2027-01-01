@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { useApp } from "@/components/app-provider";
 import { Card, Check, DayRow } from "@/components/ui";
-import { computeStats, PLAN, planPosition } from "@/lib/plan";
+import { computeStats, PLAN, planPosition, progressMark, readingLinks } from "@/lib/plan";
 
 export default function TodayPage() {
-  const { profile, year, todayKey, done, toggle } = useApp();
+  const { profile, year, todayKey, done, toggle, noteLogosOpen } = useApp();
   const { index, reading } = planPosition(todayKey);
   const stats = computeStats(done, todayKey);
   const next = PLAN[index + 1];
-  const pct = Math.round((stats.completed / stats.total) * 100);
+  const progress = progressMark(stats.completed, stats.total);
   const date = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
   const recentMissed = stats.missed.slice(-5).reverse();
 
@@ -26,7 +26,7 @@ export default function TodayPage() {
         {reading ? (
           <>
             <h2 className="mt-1 font-serif text-4xl leading-tight">{reading.passage}</h2>
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <div className={`mt-6 flex flex-col gap-3 ${reading.segments.length === 1 || profile.reading_app !== "logos" ? "sm:flex-row" : ""}`}>
               <button
                 type="button"
                 aria-pressed={stats.todayDone}
@@ -38,14 +38,18 @@ export default function TodayPage() {
                 {stats.todayDone && <Check on size={20} />}
                 {stats.todayDone ? "Read today" : "Mark as read"}
               </button>
-              <a
-                href={reading.url}
-                target="_blank"
-                rel="noreferrer"
-                className="flex flex-1 items-center justify-center rounded-xl border border-line px-4 py-3.5 font-semibold"
-              >
-                Read the passage
-              </a>
+              {readingLinks(reading, profile.reading_app, profile.bible_version).map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={profile.reading_app === "logos" ? () => noteLogosOpen(reading.key) : undefined}
+                  className="flex flex-1 items-center justify-center rounded-xl border border-line px-4 py-3.5 text-center font-semibold"
+                >
+                  {link.label}
+                </a>
+              ))}
             </div>
           </>
         ) : (
@@ -54,13 +58,13 @@ export default function TodayPage() {
       </Card>
 
       <div className="grid grid-cols-3 gap-3">
-        <Stat value={`${pct}%`} label={`${stats.completed} of ${stats.total} days`} />
+        <Stat value={progress.label} label={`${stats.completed} of ${stats.total} days`} />
         <Stat value={String(stats.streak)} label={"day streak"} />
         <Stat value={String(stats.missed.length)} label={stats.missed.length === 1 ? "day to catch up" : "days to catch up"} />
       </div>
 
-      <div className="h-2 overflow-hidden rounded-full bg-line" role="progressbar" aria-label={`${year} plan progress`} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-        <div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${pct}%` }} />
+      <div className="h-2 overflow-hidden rounded-full bg-line" role="progressbar" aria-label={`${year} plan progress`} aria-valuenow={progress.width} aria-valuemin={0} aria-valuemax={100} aria-valuetext={progress.label}>
+        <div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${progress.width}%` }} />
       </div>
 
       {recentMissed.length > 0 && (
@@ -75,7 +79,7 @@ export default function TodayPage() {
           </div>
           <ul className="divide-y divide-line">
             {recentMissed.map((d) => (
-              <DayRow key={d.key} day={d} done={false} onToggle={() => toggle(d.key)} label={`${d.monthName.slice(0, 3)} ${d.day}`} />
+              <DayRow key={d.key} day={d} done={false} onToggle={() => toggle(d.key)} label={`${d.monthName.slice(0, 3)} ${d.day}`} readingApp={profile.reading_app} bibleVersion={profile.bible_version} onOpen={() => noteLogosOpen(d.key)} />
             ))}
           </ul>
         </Card>

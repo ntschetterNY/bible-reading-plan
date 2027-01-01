@@ -70,6 +70,18 @@ export function verifyUserId(userId: string, sig: string) {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
+export const signDone = (userId: string, year: number, dayKey: string) =>
+  createHmac("sha256", secret()).update(`done:${userId}:${year}:${dayKey}`).digest("hex");
+
+export function verifyDone(userId: string, year: number, dayKey: string, sig: string) {
+  if (!/^[0-9a-f-]{36}$/.test(userId)) return false;
+  if (!Number.isInteger(year) || year < 2000 || year > 2100) return false;
+  if (!/^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/.test(dayKey)) return false;
+  const a = Buffer.from(signDone(userId, year, dayKey));
+  const b = Buffer.from(sig);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
 export function isCronRequest(req: Request) {
   const a = Buffer.from(req.headers.get("authorization") ?? "");
   const b = Buffer.from(`Bearer ${secret()}`);

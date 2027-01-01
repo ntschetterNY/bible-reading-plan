@@ -1,6 +1,6 @@
 "use client";
 
-import type { PlanDay } from "@/lib/plan";
+import { readingLinks, type PlanDay, type ReadingApp } from "@/lib/plan";
 
 export function Check({ on, size = 24 }: { on: boolean; size?: number }) {
   return (
@@ -18,16 +18,20 @@ export function Check({ on, size = 24 }: { on: boolean; size?: number }) {
   );
 }
 
-/** One plan day: tap the row to check it off, tap "Read" to open the passage. */
+/** One plan day: tap the row to check it off, tap a reading link to open the passage. */
 export function DayRow({
-  day, done, onToggle, label, highlight,
+  day, done, onToggle, label, highlight, readingApp, bibleVersion, onOpen,
 }: {
   day: PlanDay;
   done: boolean;
   onToggle: () => void;
   label: string;
   highlight?: boolean;
+  readingApp: ReadingApp;
+  bibleVersion: string;
+  onOpen?: () => void;
 }) {
+  const links = readingLinks(day, readingApp, bibleVersion);
   return (
     <li className={`flex items-center ${highlight ? "bg-accent-soft" : ""}`}>
       <button
@@ -43,15 +47,21 @@ export function DayRow({
           {day.passage}
         </span>
       </button>
-      <a
-        href={day.url}
-        target="_blank"
-        rel="noreferrer"
-        aria-label={`Read ${day.passage}`}
-        className="px-4 py-3 text-sm font-medium text-accent"
-      >
-        Read
-      </a>
+      <div className="flex shrink-0 flex-col items-end py-1">
+        {links.map((link) => (
+          <a
+            key={link.href}
+            href={link.href}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={readingApp === "logos" ? link.label : `Read ${day.passage}`}
+            onClick={readingApp === "logos" ? onOpen : undefined}
+            className="px-4 py-2 text-sm font-medium text-accent"
+          >
+            {readingApp === "logos" ? link.label : "Read"}
+          </a>
+        ))}
+      </div>
     </li>
   );
 }
