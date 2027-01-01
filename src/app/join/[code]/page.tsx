@@ -12,14 +12,18 @@ export default function JoinPage({ params }: { params: Promise<{ code: string }>
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
-  const [step, setStep] = useState<"email" | "code" | "joining">("email");
+  const [step, setStep] = useState<"email" | "code" | "joining" | "closed">("email");
+  const [hadSession, setHadSession] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => {
     rememberJoin(code);
     supabase().auth.getSession().then(({ data }) => {
-      if (data.session) setStep("joining");
+      if (data.session) {
+        setHadSession(true);
+        setStep("joining");
+      }
     });
   }, [code]);
 
@@ -33,7 +37,7 @@ export default function JoinPage({ params }: { params: Promise<{ code: string }>
         if (error) {
           clearJoin();
           setMessage(error.message || "That invite link is not valid.");
-          setStep("email");
+          setStep(hadSession ? "closed" : "email");
           return;
         }
         clearJoin();
@@ -42,7 +46,7 @@ export default function JoinPage({ params }: { params: Promise<{ code: string }>
     return () => {
       stale = true;
     };
-  }, [step, code, router]);
+  }, [step, code, router, hadSession]);
 
   async function sendCode() {
     setBusy(true);
@@ -86,7 +90,12 @@ export default function JoinPage({ params }: { params: Promise<{ code: string }>
       <h1 className="mt-2 font-serif text-4xl leading-tight">Join your reading group</h1>
       <p className="mt-3 text-muted">Sign in, and this invite adds you to the group. A new email creates an account.</p>
 
-      {step === "joining" ? (
+      {step === "closed" ? (
+        <div className="mt-10 space-y-4">
+          <p className="text-sm text-accent" role="alert">{message}</p>
+          <Link href="/" className="inline-block font-semibold text-accent">Back to Today</Link>
+        </div>
+      ) : step === "joining" ? (
         <p className="mt-10 font-serif text-lg text-muted">Joining the group…</p>
       ) : step === "email" ? (
         <form className="mt-10 space-y-4" onSubmit={(e) => { e.preventDefault(); sendCode(); }}>
@@ -108,10 +117,12 @@ export default function JoinPage({ params }: { params: Promise<{ code: string }>
           <button className={primaryButton} disabled={busy || otp.length < 6}>{busy ? "Checking…" : "Sign in and join"}</button>
         </form>
       )}
-      {message && <p className="mt-4 text-sm text-accent" role="alert">{message}</p>}
-      <p className="mt-8 text-sm text-muted">
-        Already in? <Link href="/login" className="font-medium text-accent">Sign in</Link> and open the invite again.
-      </p>
+      {message && step !== "closed" && <p className="mt-4 text-sm text-accent" role="alert">{message}</p>}
+      {step !== "closed" && (
+        <p className="mt-8 text-sm text-muted">
+          Already in? <Link href="/login" className="font-medium text-accent">Sign in</Link> and open the invite again.
+        </p>
+      )}
     </main>
   );
 }
