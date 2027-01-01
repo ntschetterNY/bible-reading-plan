@@ -36,7 +36,7 @@ export default function GroupPage() {
         </Card>
       )}
 
-      {failed ? (
+      {failed && !rows ? (
         <p className="text-muted">We couldn&rsquo;t load the group. Check your connection and reload.</p>
       ) : !rows ? (
         <p className="text-muted">Loading…</p>
