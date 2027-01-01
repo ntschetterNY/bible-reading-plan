@@ -1,14 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useApp } from "@/components/app-provider";
+import { useMyGroup } from "@/components/group-progress";
 import { Card, Toggle, inputClass } from "@/components/ui";
 import { BIBLE_VERSIONS } from "@/lib/plan";
+import { supabase } from "@/lib/supabase";
 
 export default function SettingsPage() {
-  const { email, profile, saveProfile, signOut } = useApp();
+  const { userId, email, profile, saveProfile, signOut } = useApp();
+  const { group, setGroup } = useMyGroup();
   const [name, setName] = useState(profile.display_name ?? "");
   const [saved, setSaved] = useState(false);
+  const origin = useSyncExternalStore(
+    () => () => {},
+    () => window.location.origin,
+    () => "",
+  );
+  const [copied, setCopied] = useState(false);
+  const [rotating, setRotating] = useState(false);
+  const [inviteNote, setInviteNote] = useState<string | null>(null);
   const trimmed = name.trim();
   const changed = trimmed !== "" && trimmed !== profile.display_name;
 
@@ -86,8 +97,64 @@ export default function SettingsPage() {
           checked={profile.share_progress}
           onChange={(v) => saveProfile({ share_progress: v })}
           title="Share my progress"
-          detail="Others using this app see your name and how far along you are."
+          detail="People in your group see your name and how far along you are."
         />
+      </Card>
+
+      <Card className="space-y-3 p-4">
+        <div>
+          <h2 className="font-medium">Invite link</h2>
+          <p className="mt-0.5 text-sm text-muted">Anyone with this link can join your group after they sign in. Sign-up stays open.</p>
+        </div>
+        {group === undefined ? (
+          <p className="text-sm text-muted">Loading…</p>
+        ) : !group ? (
+          <p className="text-sm text-muted">You are not in a group yet. Open an invite link to join one.</p>
+        ) : (
+          <>
+            <p className="break-all rounded-xl border border-line px-3 py-2 font-mono text-sm">{origin ? `${origin}/join/${group.invite_code}` : "…"}</p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-on-accent"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(`${origin}/join/${group.invite_code}`);
+                    setCopied(true);
+                    setInviteNote(null);
+                  } catch {
+                    setInviteNote("Select the link and copy it.");
+                  }
+                }}
+              >
+                {copied ? "Copied" : "Copy"}
+              </button>
+              {group.owner_id === userId && (
+                <button
+                  type="button"
+                  disabled={rotating}
+                  className="rounded-xl border border-line px-4 py-2 text-sm font-semibold disabled:opacity-40"
+                  onClick={async () => {
+                    setRotating(true);
+                    setInviteNote(null);
+                    const { data, error } = await supabase().rpc("rotate_invite_code", { p_group: group.id });
+                    setRotating(false);
+                    if (error || typeof data !== "string") {
+                      setInviteNote("A new link could not be made. Try again.");
+                      return;
+                    }
+                    setGroup({ ...group, invite_code: data });
+                    setCopied(false);
+                    setInviteNote("The old link no longer works.");
+                  }}
+                >
+                  {rotating ? "Making a new link…" : "New link"}
+                </button>
+              )}
+            </div>
+            {inviteNote && <p className="text-sm text-muted" aria-live="polite">{inviteNote}</p>}
+          </>
+        )}
       </Card>
 
       <div className="flex items-center justify-between px-1 pt-2">

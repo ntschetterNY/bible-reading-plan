@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { joinPath, safeJoinPath } from "@/lib/join";
 import { supabase } from "@/lib/supabase";
 
 /** Landing page for the sign-in link in the email. */
@@ -16,11 +17,11 @@ export default function ConfirmPage() {
     (async () => {
       if (token_hash) {
         const { error } = await sb.auth.verifyOtp({ token_hash, type: "email" });
-        if (!error) return router.replace("/");
+        if (!error) return router.replace(safeJoinPath(new URLSearchParams(window.location.search).get("next")) ?? joinPath());
       }
       // The link may already have been used on this device.
       const { data } = await sb.auth.getSession();
-      if (data.session) router.replace("/");
+      if (data.session) router.replace(safeJoinPath(new URLSearchParams(window.location.search).get("next")) ?? joinPath());
       else setFailed(true);
     })();
   }, [router]);

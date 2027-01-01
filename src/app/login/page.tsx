@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { joinPath } from "@/lib/join";
 import { supabase } from "@/lib/supabase";
 import { inputClass, primaryButton } from "@/components/ui";
 
@@ -15,7 +16,7 @@ export default function LoginPage() {
 
   useEffect(() => {
     supabase().auth.getSession().then(({ data }) => {
-      if (data.session) router.replace("/");
+      if (data.session) router.replace(joinPath());
     });
   }, [router]);
 
@@ -45,7 +46,7 @@ export default function LoginPage() {
     if (error) {
       setMessage("That code didn't work. Check it, or send a new one.");
       setBusy(false);
-    } else router.replace("/");
+    } else router.replace(joinPath());
   }
 
   return (

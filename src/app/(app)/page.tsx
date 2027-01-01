@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useApp } from "@/components/app-provider";
+import { useGroupProgress } from "@/components/group-progress";
+import { GroupTodayStrip, groupRows } from "@/components/together";
 import { Card, Check, DayRow } from "@/components/ui";
 import { computeStats, PLAN, planPosition, progressMark, readingLinks } from "@/lib/plan";
 
@@ -13,6 +15,13 @@ export default function TodayPage() {
   const progress = progressMark(stats.completed, stats.total);
   const date = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
   const recentMissed = stats.missed.slice(-5).reverse();
+  const { members } = useGroupProgress(year, `${profile.share_progress}:${profile.display_name ?? ""}`);
+  const group = members
+    ? groupRows(
+        members.map((member) => (member.is_me ? { ...member, day_keys: [...done] } : member)),
+        todayKey,
+      )
+    : null;
 
   return (
     <div className="space-y-5">
@@ -66,6 +75,8 @@ export default function TodayPage() {
       <div className="h-2 overflow-hidden rounded-full bg-line" role="progressbar" aria-label={`${year} plan progress`} aria-valuenow={progress.width} aria-valuemin={0} aria-valuemax={100} aria-valuetext={progress.label}>
         <div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${progress.width}%` }} />
       </div>
+
+      {group && <GroupTodayStrip rows={group} />}
 
       {recentMissed.length > 0 && (
         <Card>
