@@ -1,7 +1,7 @@
 # Bible Reading Plan
 
 A small web app for reading through the Bible in a year together. Anyone can sign in with
-an email address (no password), check off each day's reading, see how far behind or ahead
+an emailed code or with Google, check off each day's reading, see how far behind or ahead
 they are, and follow the progress of the people in their group who choose to share.
 
 - **Today** – the day's passage, a link to read it in Bible Gateway or Logos, streak, and a catch-up list
@@ -22,6 +22,9 @@ calendar day (`MM-DD`), so the same plan works every year.
 
 Sign-in: `/api/auth/send` creates a one-time code with the Supabase admin API and emails it
 through Resend. The browser then exchanges the code (or the emailed link) for a session.
+Continue with Google uses Supabase's Google provider. A Google account with the same
+confirmed email stays on the existing account, so progress is kept. The client secret stays
+in Supabase, not in this repository.
 
 Reminders: Vercel Cron calls `/api/cron/reminders` once a day at 11:00 UTC (see
 `vercel.json`). It emails the day's reading to everyone with reminders on who hasn't
@@ -32,6 +35,7 @@ already checked it off.
 1. **Supabase** – run `0001_init.sql` and `0002_reading_app.sql`, sign in once so a profile exists, then run `0003_groups.sql`. That file creates the one group from the accounts that already exist. Running it before anyone has signed in leaves no group and no invite link.
 2. **Resend** – verify a sending domain and create an API key.
 3. **Vercel** – set the environment variables listed in `.env.example`.
+4. **Google** – enable the Google provider in the Supabase dashboard. The client secret stays there, not in an environment variable.
 
 ## Local development
 

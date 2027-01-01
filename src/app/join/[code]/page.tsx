@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { GoogleButton } from "@/components/google-button";
 import { clearJoin, rememberJoin } from "@/lib/join";
 import { supabase } from "@/lib/supabase";
 import { inputClass, primaryButton } from "@/components/ui";
@@ -96,13 +97,16 @@ export default function JoinPage({ params }: { params: Promise<{ code: string }>
       ) : step === "joining" ? (
         <p className="mt-10 font-serif text-lg text-muted">Joining the group…</p>
       ) : step === "email" ? (
-        <form className="mt-10 space-y-4" onSubmit={(e) => { e.preventDefault(); sendCode(); }}>
-          <label className="block">
-            <span className="mb-1.5 block text-sm font-medium">Email address</span>
-            <input className={inputClass} type="email" required autoFocus autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
-          </label>
-          <button className={primaryButton} disabled={busy}>{busy ? "Sending…" : "Email me a sign-in code"}</button>
-        </form>
+        <div className="mt-10 space-y-4">
+          <GoogleButton next={`/join/${code}`} />
+          <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); sendCode(); }}>
+            <label className="block">
+              <span className="mb-1.5 block text-sm font-medium">Email address</span>
+              <input className={inputClass} type="email" required autoFocus autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+            </label>
+            <button className={primaryButton} disabled={busy}>{busy ? "Sending…" : "Email me a sign-in code"}</button>
+          </form>
+        </div>
       ) : (
         <form className="mt-10 space-y-4" onSubmit={(e) => { e.preventDefault(); verify(); }}>
           <p className="text-muted">

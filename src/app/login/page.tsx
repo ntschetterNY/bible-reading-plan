@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { GoogleButton } from "@/components/google-button";
 import { joinPath } from "@/lib/join";
 import { supabase } from "@/lib/supabase";
 import { inputClass, primaryButton } from "@/components/ui";
@@ -55,16 +56,19 @@ export default function LoginPage() {
       <h1 className="mt-2 font-serif text-4xl leading-tight">Through the Bible in a year, together.</h1>
 
       {step === "email" ? (
-        <form className="mt-10 space-y-4" onSubmit={(e) => { e.preventDefault(); sendCode(); }}>
-          <label className="block">
-            <span className="mb-1.5 block text-sm font-medium">Email address</span>
-            <input className={inputClass} type="email" required autoFocus autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
-          </label>
-          <button className={primaryButton} disabled={busy}>
-            {busy ? "Sending…" : "Email me a sign-in code"}
-          </button>
-          <p className="text-sm text-muted">No password needed. New here? This creates your account.</p>
-        </form>
+        <div className="mt-10 space-y-4">
+          <GoogleButton />
+          <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); sendCode(); }}>
+            <label className="block">
+              <span className="mb-1.5 block text-sm font-medium">Email address</span>
+              <input className={inputClass} type="email" required autoFocus autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+            </label>
+            <button className={primaryButton} disabled={busy}>
+              {busy ? "Sending…" : "Email me a sign-in code"}
+            </button>
+            <p className="text-sm text-muted">No password needed. New here? This creates your account.</p>
+          </form>
+        </div>
       ) : (
         <form className="mt-10 space-y-4" onSubmit={(e) => { e.preventDefault(); verify(); }}>
           <p className="text-muted">
