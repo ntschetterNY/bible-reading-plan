@@ -30,7 +30,7 @@ export function Onboarding() {
         </label>
         <Card className="divide-y divide-line">
           <Toggle checked={reminders} onChange={setReminders} title="Daily reminder email" detail="Each morning, get the day's reading in your inbox." />
-          <Toggle checked={share} onChange={setShare} title="Share my progress" detail="Others using this app see your name and how far along you are." />
+          <Toggle checked={share} onChange={setShare} title="Share my progress" detail="People in your group see your name and how far along you are." />
         </Card>
         <button className={primaryButton} disabled={saving || !name.trim()}>
           {saving ? "Saving…" : "Start reading"}
