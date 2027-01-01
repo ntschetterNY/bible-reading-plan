@@ -1,3 +1,4 @@
+import { safeJoinPath } from "@/lib/join";
 import { adminClient, button, emailLayout, sendEmails, siteOrigin } from "@/lib/server";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -36,7 +37,8 @@ export async function POST(req: Request) {
       if (link.error) throw link.error;
     }
     const { email_otp: code, hashed_token } = link.data.properties;
-    const url = `${siteOrigin(req)}/auth/confirm?token_hash=${encodeURIComponent(hashed_token)}`;
+    const next = safeJoinPath(typeof body?.next === "string" ? body.next : null);
+    const url = `${siteOrigin(req)}/auth/confirm?token_hash=${encodeURIComponent(hashed_token)}${next ? `&next=${encodeURIComponent(next)}` : ""}`;
 
     await sendEmails([
       {

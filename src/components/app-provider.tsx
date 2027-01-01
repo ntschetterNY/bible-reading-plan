@@ -35,6 +35,7 @@ function writePending(value: PendingRead | null) {
 }
 
 type AppState = {
+  userId: string;
   email: string;
   profile: Profile;
   year: number;
@@ -243,6 +244,7 @@ export function AppProvider({
     () =>
       data && userId && data.userId === userId.id
         ? {
+            userId: data.userId,
             email: data.email,
             profile: data.profile,
             year: data.year,
